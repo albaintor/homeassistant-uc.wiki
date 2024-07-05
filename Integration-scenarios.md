@@ -8,6 +8,36 @@ HA websocket implementation acts as a server and expects a client to send an aut
 ```
 The the client can send any message : request API or subscription request to a given event type
 
+To expose an API through websocket (callable by the remote), you just have to declare the message type
+```python
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "uc/info"})
+@callback
+def ws_info(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    connection.send_result(
+        msg["id"],
+        {
+            "config": hass.config.as_dict()
+        },
+    )
+```
+To send data to the remote, this is the same approach : define another message type like above except that we add the following code
+```python
+    @callback
+    def forward_event(data: dict[any, any]) -> None:
+        """Forward event to websocket subscription."""
+        connection.send_event(
+            msg["id"],
+            data,
+        )
+
+    connection.subscriptions[msg["id"]] = coordinator.listen_event(
+        action=forward_event,
+        name="Entity update",
+    )
+    connection.send_result(msg["id"])
+```
+
 # UC websockets
 The integration driver acts like a websocket client that will send an authentication message (without any credentials) to the remote when the driver starts.
 This message has to be sent to EACH (configured) remotes when the driver starts : problem is that HA runs as ws server not ws client so the HA websocket server cannot be used as an external driver, at least not directly 
