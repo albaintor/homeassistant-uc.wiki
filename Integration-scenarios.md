@@ -39,12 +39,7 @@ To send data to the remote, this is the same approach : define another message t
 ```
 
 # UC websockets
-The integration driver acts like a websocket client that will send an authentication message (without any credentials) to the remote when the driver starts.
-This message has to be sent to EACH (configured) remotes when the driver starts : problem is that HA runs as ws server not ws client so the HA websocket server cannot be used as an external driver, at least not directly 
-Message when driver starts
-```json
-{"kind": "resp", "req_id": 0, "code": 200, "msg": "authentication", "msg_data": {}}
-```
+The integration driver acts like a websocket server that will receives a connection message from the remote (client) and an authentication message (without any credentials) to the remote when the driver starts.
 
 # Integration scenarios
 ## Replace existing websocket messages by customs
@@ -76,7 +71,7 @@ Cons
  - Some work to do...
 
 ## External integration on HA side
-In this scenario, the HA integration will raise websocket clients that will connect to each (configured) remotes
+In this scenario, the HA integration will raise a websocket server OR BETTER will use the HA websocket server.
 
 Pro
 
@@ -85,6 +80,5 @@ Pro
 
 Cons
 
- - Blocking to integrate HA core (spawn ws clients on another port) ? 
- - Can we spawn as many ws clients as configured remotes while using the same port ?
+ - Blocking to integrate HA core if using custom websocket server (spawn ws server on another port) ? 
 
